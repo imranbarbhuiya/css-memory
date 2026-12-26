@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:">
+  <title>CSS Memory · A writable byte</title>
+  <meta name="description" content="Change eight switches and write a byte of memory using CSS view timelines. Works offline without JavaScript.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="memory.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header>
+    <strong><svg aria-hidden="true" width="31" height="30" viewBox="0 0 31 30" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M3 5h25v20H3zM9 0v5m6.5-5v5M22 0v5M9 25v5m6.5-5v5m6.5-5v5"/>
+      <path d="M9 15h13" stroke-width="7" stroke-dasharray="5 3"/>
+    </svg> CSS Memory</strong>
+    <nav><a href="counter.html">Minimal example</a><a href="https://github.com/imranbarbhuiya/css-memory">GitHub ↗</a></nav>
+  </header>
+  <main>
+    <h1>Store a byte in CSS.</h1>
+    <p class="intro">Flip the switches and press <b>Write</b>. Change the input again. The saved byte stays put until you write a new one or clear it.</p>
+    <p class="fallback">This demo needs CSS view timelines, style queries and typed custom properties. Try a recent desktop Chrome.</p>
+    <section class="cm" aria-label="Byte register">
+      <div class="panel">
+        <div class="row saved">
+          <h2>Memory</h2>
+          <div class="bits lights" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <output aria-label="Saved byte" class="number"></output>
+        </div>
+        <div class="row input">
+          <h2>Input</h2>
+          <div class="bits switches" role="group" aria-label="Bit values">
+            <label><input type="checkbox" autocomplete="off">128</label>
+            <label><input type="checkbox" autocomplete="off">64</label>
+            <label><input type="checkbox" autocomplete="off" checked>32</label>
+            <label><input type="checkbox" autocomplete="off">16</label>
+            <label><input type="checkbox" autocomplete="off" checked>8</label>
+            <label><input type="checkbox" autocomplete="off">4</label>
+            <label><input type="checkbox" autocomplete="off" checked>2</label>
+            <label><input type="checkbox" autocomplete="off">1</label>
+          </div>
+          <output aria-label="Input byte" class="number"></output>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="mode" role="radiogroup" aria-label="Write mode">
+          <label><input type="radio" name="mode" value="replace" checked>Replace</label>
+          <label><input type="radio" name="mode" value="add">Add</label>
+        </div>
+        <label class="key clear"><input class="cm-reset" type="checkbox" autocomplete="off">Clear</label>
+        <label class="key write"><input class="cm-write" type="checkbox" autocomplete="off">Write<span class="operation"></span>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 17V5M4 11l6-6 6 6M3 1h14"/></svg>
+        </label>
+      </div>
+      <div class="cm-store" aria-hidden="true"><div class="cm-track"></div></div>
+    </section>
+    <p class="hint">Try <b>Add</b> and write 42 twice to get 84. The byte wraps to 0 after 255. Reloading clears memory.</p>
+    <details>
+      <summary>Where does the number go?</summary>
+      <p>Pressing Write moves two invisible markers along a 1,048,576px track. One position encodes the number. The other confirms the write. CSS view timelines let their parent read both positions without scrolling.</p>
+      <p>Once the confirmation arrives, a zero-duration transition with a 100,000,000-second delay holds the number in place. The next write cancels the delay. This only lasts inside the open page.</p>
+      <a href="memory.css">Read the stylesheet ↗</a>
+    </details>
+  </main>
+</body>
+</html>

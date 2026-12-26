@@ -1,0 +1,88 @@
+/* One signed numeric register per .cm. Keep the two animations on the
+   register itself. The write expression is evaluated at the store below. */
+@property --cm-value   { syntax: "<number>";  inherits: true; initial-value: 0; }
+@property --cm-ack     { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --cm-held    { syntax: "<number>";  inherits: true; initial-value: 0; }
+@property --cm-receipt { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --cm-change  { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+@keyframes cm-read {
+  from { --cm-value: -512; }
+  to   { --cm-value: 512; }
+}
+@keyframes cm-confirm {
+  from { --cm-ack: -2; }
+  to   { --cm-ack: 6; }
+}
+
+.cm {
+  timeline-scope: --cm-data, --cm-done;
+  animation: cm-read 1s linear both, cm-confirm 1s linear both;
+  animation-timeline: --cm-data, --cm-done;
+  --cm-write-bit: 0;
+  --cm-reset-bit: 0;
+  --cm-request: calc(var(--cm-write-bit) + var(--cm-reset-bit));
+  /* If both controls change before layout, reset wins. */
+  --cm-change: calc(abs(var(--cm-write-bit) - mod(var(--cm-ack), 2))
+    + 2 * abs(var(--cm-reset-bit) / 2 - round(down, var(--cm-ack) / 2, 1)));
+}
+.cm:has(.cm-write:checked) { --cm-write-bit: 1; }
+.cm:has(.cm-reset:checked) { --cm-reset-bit: 2; }
+
+/* Hold the last write. The reset value also seeds the very first layout. */
+.cm > .cm-store {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  overflow: clip;
+  opacity: 0;
+  pointer-events: none;
+  --cm-held: clamp(-256, var(--cm-initial, 0), 256);
+  --cm-receipt: 0;
+  transition: --cm-held 0s 100000000s, --cm-receipt 0s 100000000s;
+}
+
+/* A toggle changes one bit. Move both markers in one layout. Once the
+   acknowledgment arrives the change is zero and the hold resumes. */
+@container style(--cm-change: 1) {
+  .cm > .cm-store {
+    transition: none;
+    --cm-held: clamp(-256, var(--cm-next, var(--cm-value)), 256);
+    --cm-receipt: var(--cm-request);
+  }
+}
+@container style(--cm-change: 2) or style(--cm-change: 3) {
+  .cm > .cm-store {
+    transition: none;
+    --cm-receipt: var(--cm-request);
+  }
+}
+
+/* Read two independent positions through named view timelines.
+   Zero-height markers keep progress linear. Only the middle half of
+   each track is used, avoiding edge effects at the ends. */
+.cm-store > .cm-track {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1048576px;
+  overflow: hidden;
+  overflow-anchor: none;
+  writing-mode: horizontal-tb;
+}
+.cm-track::before, .cm-track::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 0;
+  width: 1px;
+}
+.cm-track::before {
+  top: calc((512 - var(--cm-held)) * 1024px);
+  view-timeline: --cm-data block;
+}
+.cm-track::after {
+  top: calc((6 - var(--cm-receipt)) * 131072px);
+  view-timeline: --cm-done block;
+}

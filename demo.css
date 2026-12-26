@@ -1,0 +1,173 @@
+/* Application logic. The reusable register only sees --cm-next. */
+@property --byte { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --saved { syntax: "<integer>"; inherits: true; initial-value: 0; }
+.cm:has(.switches :nth-child(1) input:checked) { --b7: 128; }
+.cm:has(.switches :nth-child(2) input:checked) { --b6: 64; }
+.cm:has(.switches :nth-child(3) input:checked) { --b5: 32; }
+.cm:has(.switches :nth-child(4) input:checked) { --b4: 16; }
+.cm:has(.switches :nth-child(5) input:checked) { --b3: 8; }
+.cm:has(.switches :nth-child(6) input:checked) { --b2: 4; }
+.cm:has(.switches :nth-child(7) input:checked) { --b1: 2; }
+.cm:has(.switches :nth-child(8) input:checked) { --b0: 1; }
+.cm {
+  --byte: calc(var(--b7,0) + var(--b6,0) + var(--b5,0) + var(--b4,0) +
+               var(--b3,0) + var(--b2,0) + var(--b1,0) + var(--b0,0));
+  --saved: round(nearest, var(--cm-value), 1);
+  --cm-next: var(--byte);
+}
+.cm:has([value="add"]:checked) { --cm-next: mod(var(--byte) + var(--saved), 256); }
+.lights :nth-child(1) { --place: 128; }
+.lights :nth-child(2) { --place: 64; }
+.lights :nth-child(3) { --place: 32; }
+.lights :nth-child(4) { --place: 16; }
+.lights :nth-child(5) { --place: 8; }
+.lights :nth-child(6) { --place: 4; }
+.lights :nth-child(7) { --place: 2; }
+.lights :nth-child(8) { --place: 1; }
+.lights i { --bit: mod(round(down, var(--saved) / var(--place), 1), 2); }
+.lights i::before { counter-reset: bit var(--bit); content: counter(bit); }
+.input output { --number: var(--byte); }
+.saved output { --number: var(--saved); }
+.number::before, .operation::before { counter-reset: n var(--number); content: counter(n); }
+.operation { --number: var(--byte); }
+.cm:has([value="add"]:checked) .operation::before { content: "+" counter(n); }
+
+/* A desktop instrument with aligned bit columns and a separate readout. */
+:root {
+  --ink: #182632;
+  --muted: #546574;
+  --paper: #f5f7fa;
+  --blue: #234fc2;
+  --amber: #ffb344;
+  --digits: "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { width: min(916px, 92%); margin: 0 auto; padding: 36px 0 56px; }
+header, nav, strong, .controls, .mode, .key { display: flex; align-items: center; }
+header { justify-content: space-between; }
+strong { gap: 11px; letter-spacing: -.04em; font-size: 22px; }
+strong svg { color: var(--blue); }
+nav { gap: 28px; font-size: 15px; }
+a { color: var(--blue); font-weight: 550; text-underline-offset: 4px; }
+nav a { color: inherit; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h1 { margin: clamp(48px, 8vh, 94px) 0 12px; font-size: clamp(38px, 6.5vw, 64px); line-height: 1.06; letter-spacing: -.058em; }
+p { color: var(--muted); text-wrap: pretty; }
+.intro { max-width: 625px; margin: 0 0 32px; font-size: clamp(17px, 2.1vw, 20px); }
+b { color: var(--ink); font-weight: 600; }
+.cm {
+  --pad: clamp(16px, 3vw, 30px);
+  position: relative;
+  display: none;
+  padding: 10px var(--pad) 25px;
+  background: linear-gradient(#e6eaee, #e0e5eb);
+  border: 1px solid #bac5d0;
+  border-radius: 22px;
+  box-shadow: inset 0 2px 1px #fff, 0 4px #bac5d0, 0 16px 24px -15px #29394844;
+}
+@supports (timeline-scope: --cm-data) and (animation-timeline: --cm-data) and (width: abs(-1px)) and selector(:has(*)) {
+  .cm { display: block; }
+  .fallback { display: none; }
+}
+.panel { margin: 0 calc(10px - var(--pad)); }
+.row {
+  display: grid;
+  grid-template-columns: 100px 1fr 100px;
+  gap: 16px;
+  align-items: center;
+  padding: 24px var(--pad);
+}
+.row h2 { margin: 0; font-size: 17px; font-weight: 550; }
+.number { font: 600 clamp(38px, 5vw, 52px)/1 var(--digits); justify-self: end; letter-spacing: -.06em; }
+.bits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.saved {
+  background: #142533;
+  box-shadow: inset 0 3px 8px #06111e;
+  color: var(--amber);
+  border-radius: 14px;
+}
+.saved h2 { color: #f6f8ff; }
+.lights i {
+  background-color: rgb(255 179 68 / calc(var(--bit)*.12 + .035));
+  color: rgb(255 191 91 / calc(.38 + var(--bit)*.62));
+  font: 500 clamp(25px, 4vw, 42px)/1 var(--digits);
+  padding: .32em 0;
+  border-radius: 6px;
+  text-align: center;
+}
+.saved output { text-shadow: 0 0 16px #ffb34438; }
+label, input, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+label { position: relative; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+label:has(:focus-visible), :focus-visible { outline: 3px solid #3276ee; outline-offset: 4px; border-radius: 6px; }
+input { margin: 0; }
+.switches label { display: grid; justify-items: center; gap: 8px; font: 500 15px var(--digits); }
+.switches input {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  width: min(86%, 48px);
+  height: 64px;
+  border: 1px solid #aab7c4;
+  padding: 4px;
+  border-radius: 9px;
+  background: #c6cfd8;
+  box-shadow: inset 0 2px 3px #15253e2b;
+}
+.switches input::before {
+  content: "";
+  align-self: end;
+  width: 100%;
+  height: 51%;
+  border-radius: 5px;
+  background: linear-gradient(#fff, #eff1f4);
+  box-shadow: inset 0 -2px #adb9c6, 0 2px 4px #12243647;
+}
+.switches input:checked { background: var(--blue); border-color: #1a419e; }
+.switches input:checked::before { align-self: start; }
+.controls { gap: 12px; padding-top: 20px; border-top: 1px solid #c2cbd6; }
+.controls label { font-size: 16px; font-weight: 600; border-radius: 9px; }
+.controls input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.mode { margin-right: auto; background: #cbd3dc; border-radius: 10px; padding: 4px; }
+.mode label { padding: 8px 20px; color: #435467; }
+.mode label:has(:checked) { background: #fff; color: var(--ink); box-shadow: 0 1px 4px #112f4f2e; }
+.key { justify-content: center; min-height: 48px; padding: 0 24px; background: #f8fafc; box-shadow: 0 3px #a7b3bf; }
+.key:active { transform: translateY(2px); box-shadow: none; }
+.write { color: white; background: var(--blue); min-width: 183px; box-shadow: 0 3px #133480; }
+.operation { margin-left: .35em; font-variant-numeric: tabular-nums; }
+.write svg { margin-left: 12px; }
+@media (hover: hover) {
+  .switches label:hover input, .key:hover, .mode label:hover { filter: brightness(.95); }
+}
+.hint { margin: 24px 0 36px; font-size: 15px; }
+details { border-top: 1px solid #cdd5df; }
+summary { padding: 20px 0; font-weight: 600; }
+details p { max-width: 68ch; margin: 0 0 1em; }
+@media (max-width: 760px) {
+  .row { grid-template-columns: 1fr auto; gap: 14px; padding: 18px 16px; }
+  .bits { grid-area: 2 / 1 / 3 / 3; }
+  .number { font-size: 32px; }
+  .lights i { padding: 10px 0; }
+  .switches input { height: 49px; padding: 3px; }
+  .switches label { font-size: 13px; }
+}
+@media (max-width: 550px) {
+  body { padding-top: 20px; }
+  nav { gap: 13px; font-size: 13px; }
+  strong { gap: 6px; font-size: 17px; }
+  strong svg { width: 24px; }
+  h1 { font-size: clamp(29px, 9.5vw, 48px); margin-top: 36px; }
+  .intro { margin-bottom: 22px; }
+  .bits { gap: 3px; }
+  .row { padding: 14px 9px; gap: 10px; }
+  .controls { flex-wrap: wrap; gap: 12px; padding-top: 14px; }
+  .mode { width: 100%; }
+  .mode label { flex: 1; text-align: center; }
+  .key { padding: 0 16px; }
+  .write { flex: 1; min-width: 0; }
+  .write svg { margin-left: 6px; width: 16px; }
+  .controls label { font-size: 15px; }
+  .hint { margin-bottom: 24px; }
+}

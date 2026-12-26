@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter · CSS Memory</title>
+<link rel="stylesheet" href="memory.css">
+<style>
+  .cm { --cm-next: calc(var(--cm-value) + 1); }
+  output::after { counter-reset: saved var(--cm-value); content: counter(saved); }
+</style>
+<div class="cm">
+  <label><input type="checkbox" class="cm-write" autocomplete="off"> Increment</label>
+  <label><input type="checkbox" class="cm-reset" autocomplete="off"> Reset</label>
+  <output></output>
+  <div class="cm-store" aria-hidden="true"><div class="cm-track"></div></div>
+</div>
+</html>
