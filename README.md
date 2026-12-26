@@ -2,9 +2,9 @@
 
 Write a number, change the input and read the old number back. The register lives in the layout of the open page. It works offline with page scripts disabled.
 
-[Byte demo](index.html) · [Minimal counter](counter.html) · [Reusable stylesheet](memory.css)
+[Try the byte demo](https://imranbarbhuiya.github.io/css-memory/) · [Try the minimal counter](https://imranbarbhuiya.github.io/css-memory/counter.html) · [Reusable stylesheet](memory.css)
 
-Download this folder and open `index.html` in a recent desktop Chrome. No server, package install or build step is needed.
+For offline use, [download the examples](https://github.com/imranbarbhuiya/css-memory/archive/refs/heads/main.zip), unzip them and open `index.html` in a recent desktop Chrome. No server, package install or build step is needed.
 
 ## Try it
 
